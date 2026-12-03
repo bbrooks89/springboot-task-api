@@ -1,0 +1,135 @@
+openapi: 3.1.0
+info:
+  title: Task API
+  description: A small Spring Boot 4 / Java 21 REST API for managing tasks.
+  version: v1
+servers:
+- url: http://localhost:8081
+  description: Generated server url
+tags:
+- name: Tasks
+  description: "Create, read, update and delete tasks"
+paths:
+  /api/v1/tasks/{id}:
+    get:
+      tags:
+      - Tasks
+      summary: Get one task by id
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+    put:
+      tags:
+      - Tasks
+      summary: Update a task
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+    delete:
+      tags:
+      - Tasks
+      summary: Delete a task
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+  /api/v1/tasks:
+    get:
+      tags:
+      - Tasks
+      summary: List tasks
+      description: Optionally filter with ?completed=true or ?completed=false
+      operationId: list
+      parameters:
+      - name: completed
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaskResponse"
+    post:
+      tags:
+      - Tasks
+      summary: Create a task
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+components:
+  schemas:
+    TaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          minLength: 0
+        completed:
+          type: boolean
+      required:
+      - title
+    TaskResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        completed:
+          type: boolean
